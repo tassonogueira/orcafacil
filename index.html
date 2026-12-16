@@ -1,25 +1,25 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OrçaFácil — gerador de orçamento</title><meta name="description" content="Ferramenta front-end para montar orçamentos comerciais com itens, desconto e impressão."><style>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>QuoteEasy — Quote Generator</title><meta name="description" content="Front-end tool for building business quotes with items, discounts and printing."><style>
 *{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;background:#f1f5f9;color:#0f172a}header{background:linear-gradient(120deg,#0f766e,#134e4a);color:#fff;padding:34px 20px}.wrap{max-width:1080px;margin:auto;padding:20px}h1{margin:0;font-size:clamp(2rem,5vw,3.4rem)}header p{color:#ccfbf1}.grid{display:grid;grid-template-columns:1.5fr 1fr;gap:18px}.card{background:#fff;border-radius:20px;padding:20px;box-shadow:0 12px 35px #0f172a14}label{font-weight:750;font-size:.9rem}input,textarea{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:11px;margin:5px 0 12px;font:inherit}.item{display:grid;grid-template-columns:2fr .7fr 1fr auto;gap:8px;align-items:end}.item input{margin-bottom:8px}button{border:0;border-radius:999px;padding:11px 16px;font-weight:850;cursor:pointer;background:#0f766e;color:#fff}button.ghost{background:#e2e8f0;color:#0f172a}button.danger{background:#fee2e2;color:#991b1b;padding:10px 12px}.total{font-size:2.2rem;font-weight:900;color:#0f766e}.line{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px dashed #e2e8f0}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}.msg{color:#0f766e;font-weight:800}@media(max-width:800px){.grid{grid-template-columns:1fr}.item{grid-template-columns:1fr 1fr}}@media print{header,.actions,#add{display:none}body{background:#fff}.card{box-shadow:none}}
-</style></head><body><header><div class="wrap"><h1>OrçaFácil</h1><p>Monte um orçamento profissional em minutos, sem cadastro.</p></div></header>
-<main class="wrap grid"><section class="card"><h2>Dados do orçamento</h2>
-<label>Empresa<input id="company" value="Studio Exemplo"></label><label>Cliente<input id="client" value="Cliente Exemplo"></label>
-<h3>Itens</h3><div id="items"></div><button class="ghost" id="add">+ Adicionar item</button>
-<label>Observações<textarea id="notes" rows="3">Validade de 7 dias. Pagamento: 50% na aprovação e 50% na entrega.</textarea></label></section>
-<aside class="card"><h2>Resumo</h2><p><b id="sumCompany"></b><br><span id="sumClient"></span></p>
-<label>Desconto (%)<input id="discount" type="number" min="0" max="100" value="0"></label>
-<div class="line"><span>Subtotal</span><b id="subtotal"></b></div><div class="line"><span>Desconto</span><b id="discountValue"></b></div>
+</style></head><body><header><div class="wrap"><h1>QuoteEasy</h1><p>Build a professional quote in minutes, no sign-up required.</p></div></header>
+<main class="wrap grid"><section class="card"><h2>Quote details</h2>
+<label>Company<input id="company" value="Example Studio"></label><label>Client<input id="client" value="Example Client"></label>
+<h3>Items</h3><div id="items"></div><button class="ghost" id="add">+ Add item</button>
+<label>Notes<textarea id="notes" rows="3">Valid for 7 days. Payment: 50% on approval and 50% on delivery.</textarea></label></section>
+<aside class="card"><h2>Summary</h2><p><b id="sumCompany"></b><br><span id="sumClient"></span></p>
+<label>Discount (%)<input id="discount" type="number" min="0" max="100" value="0"></label>
+<div class="line"><span>Subtotal</span><b id="subtotal"></b></div><div class="line"><span>Discount</span><b id="discountValue"></b></div>
 <p>Total</p><div class="total" id="total"></div><p id="notesOut"></p>
-<div class="actions"><button id="copy">Copiar resumo</button><button class="ghost" onclick="print()">Imprimir / PDF</button></div><p class="msg" id="msg"></p></aside></main>
+<div class="actions"><button id="copy">Copy summary</button><button class="ghost" onclick="print()">Print / PDF</button></div><p class="msg" id="msg"></p></aside></main>
 <script>
-const money=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});const $=id=>document.getElementById(id);
-function addItem(name='Serviço',qty=1,price=100){const d=document.createElement('div');d.className='item';d.innerHTML=`<label>Descrição<input class="name" value="${name}"></label><label>Qtd.<input class="qty" type="number" min="0" step="1" value="${qty}"></label><label>Valor unitário<input class="price" type="number" min="0" step="0.01" value="${price}"></label><button class="danger" aria-label="Remover item">×</button>`;
+const money=v=>v.toLocaleString('en-US',{style:'currency',currency:'USD'});const $=id=>document.getElementById(id);
+function addItem(name='Service',qty=1,price=100){const d=document.createElement('div');d.className='item';d.innerHTML=`<label>Description<input class="name" value="${name}"></label><label>Qty.<input class="qty" type="number" min="0" step="1" value="${qty}"></label><label>Unit price<input class="price" type="number" min="0" step="0.01" value="${price}"></label><button class="danger" aria-label="Remove item">×</button>`;
 d.querySelector('.danger').onclick=()=>{d.remove();calc()};d.querySelectorAll('input').forEach(i=>i.oninput=calc);$('items').append(d);calc()}
 function calc(){let sub=0;document.querySelectorAll('.item').forEach(i=>sub+=(+i.querySelector('.qty').value||0)*(+i.querySelector('.price').value||0));
 const disc=sub*Math.min(100,Math.max(0,+$('discount').value||0))/100;$('subtotal').textContent=money(sub);$('discountValue').textContent='− '+money(disc);$('total').textContent=money(sub-disc);
-$('sumCompany').textContent=$('company').value;$('sumClient').textContent='Para: '+$('client').value;$('notesOut').textContent=$('notes').value;
+$('sumCompany').textContent=$('company').value;$('sumClient').textContent='For: '+$('client').value;$('notesOut').textContent=$('notes').value;
 localStorage.setItem('orcafacil',JSON.stringify({company:$('company').value,client:$('client').value,discount:$('discount').value,notes:$('notes').value}))}
 ['company','client','discount','notes'].forEach(id=>$(id).oninput=calc);$('add').onclick=()=>addItem();
 $('copy').onclick=async()=>{const lines=[...document.querySelectorAll('.item')].map(i=>`• ${i.querySelector('.name').value}: ${i.querySelector('.qty').value} × ${money(+i.querySelector('.price').value||0)}`);
-await navigator.clipboard.writeText(`ORÇAMENTO — ${$('company').value}\nCliente: ${$('client').value}\n${lines.join('\n')}\nTotal: ${$('total').textContent}\n${$('notes').value}`);$('msg').textContent='Resumo copiado!'};
-addItem('Criação de landing page',1,1200);addItem('Hospedagem e suporte mensal',1,149);
+await navigator.clipboard.writeText(`QUOTE — ${$('company').value}\nClient: ${$('client').value}\n${lines.join('\n')}\nTotal: ${$('total').textContent}\n${$('notes').value}`);$('msg').textContent='Summary copiado!'};
+addItem('Landing page design',1,1200);addItem('Hosting and monthly support',1,149);
 </script></body></html>
